@@ -6,13 +6,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers tables on Base.metadata)
-from .db import Base, engine
+from .db import Base, SessionLocal, engine
 from .routers import forms, public, questions, responses, uploads
+from .seed import seed_if_empty
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(engine)
+    if os.getenv("SEED_ON_START", "1") == "1":
+        with SessionLocal() as db:
+            seed_if_empty(db)
     yield
 
 
