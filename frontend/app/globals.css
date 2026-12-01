@@ -93,6 +93,38 @@ button:disabled {
   scrollbar-color: var(--border-strong) transparent;
 }
 
+/* ---- Respondent player: inputs inherit colours from the form theme (--tf-* vars). ---- */
+.tf-input {
+  color: var(--tf-answer);
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--tf-answer) 30%, transparent);
+  border-radius: 0;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.tf-input::placeholder {
+  color: color-mix(in srgb, var(--tf-answer) 40%, transparent);
+}
+
+.tf-input:focus {
+  border-bottom-color: var(--tf-answer);
+  box-shadow: 0 1px 0 0 var(--tf-answer);
+}
+
+/* Hide the browser's number spinners; the field should look like the other text inputs. */
+.tf-number::-webkit-outer-spin-button,
+.tf-number::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tf-number {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 @keyframes tf-shake {
   0%,
   100% {
