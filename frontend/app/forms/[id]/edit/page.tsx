@@ -1,15 +1,19 @@
 "use client";
 
-import { Monitor, Smartphone } from "lucide-react";
+import { Eye, Monitor, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { BuilderHeader, type BuilderTab } from "@/components/builder/BuilderHeader";
 import { CanvasPreview } from "@/components/builder/CanvasPreview";
+import { PreviewOverlay } from "@/components/builder/PreviewOverlay";
 import { QuestionList } from "@/components/builder/QuestionList";
 import { QuestionPicker } from "@/components/builder/QuestionPicker";
 import { SettingsPanel } from "@/components/builder/SettingsPanel";
+import { SharePanel } from "@/components/builder/SharePanel";
 import { useBuilder } from "@/components/builder/useBuilder";
 import { Button } from "@/components/ui/Button";
+import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 type Pane = "list" | "canvas" | "settings";
@@ -36,6 +40,25 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
   const [pickerOpen, setPickerOpen] = useState(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [pane, setPane] = useState<Pane>("canvas"); // below lg only one pane shows at a time
+  const [previewing, setPreviewing] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
+  async function setPublished(published: boolean) {
+    setPublishing(true);
+    try {
+      await builder.setPublished(published);
+      if (published) {
+        toast.success("Form published. Share the link below.");
+        setTab("share");
+      } else {
+        toast.success("Form unpublished. Its link no longer works.");
+      }
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   useEffect(() => {
     if (form) document.title = `${form.title || "Untitled form"} · Typeform Builder`;
@@ -71,7 +94,32 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
         onTab={setTab}
         saveState={builder.saveState}
         onRetrySave={() => void builder.flush()}
+        actions={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setPreviewing(true)}>
+              <Eye size={15} /> <span className="hidden sm:inline">Preview</span>
+            </Button>
+            {form.status === "published" ? (
+              <Button variant="secondary" size="sm" onClick={() => setTab("share")}>
+                Share
+              </Button>
+            ) : (
+              <Button variant="accent" size="sm" loading={publishing} onClick={() => void setPublished(true)}>
+                Publish
+              </Button>
+            )}
+          </>
+        }
       />
+
+      {tab === "share" && (
+        <SharePanel
+          published={form.status === "published"}
+          slug={form.slug}
+          busy={publishing}
+          onSetPublished={(value) => void setPublished(value)}
+        />
+      )}
 
       {tab === "connect" && (
         <ComingSoon title="Integrations & webhooks">
@@ -147,6 +195,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
       )}
 
       <QuestionPicker open={pickerOpen} onClose={() => setPickerOpen(false)} onPick={builder.addQuestion} />
+      {previewing && <PreviewOverlay builder={builder} onClose={() => setPreviewing(false)} />}
     </div>
   );
 }

@@ -12,6 +12,7 @@ export type BuilderTab = "create" | "connect" | "share";
 const TABS: { id: BuilderTab | "results"; label: string }[] = [
   { id: "create", label: "Create" },
   { id: "connect", label: "Connect" },
+  { id: "share", label: "Share" },
   { id: "results", label: "Results" },
 ];
 

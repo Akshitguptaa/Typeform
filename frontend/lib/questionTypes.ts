@@ -123,7 +123,10 @@ export const QUESTION_TYPES: QuestionTypeMeta[] = [
   },
 ];
 
-const BY_TYPE = Object.fromEntries(QUESTION_TYPES.map((t) => [t.type, t])) as Record<QuestionType, QuestionTypeMeta>;
+/** Max options per choice question (A-Z keyboard shortcuts; the server enforces the same). */
+export const MAX_CHOICES = 26;
+
+const BY_TYPE =Object.fromEntries(QUESTION_TYPES.map((t) => [t.type, t])) as Record<QuestionType, QuestionTypeMeta>;
 
 export const typeMeta = (type: QuestionType): QuestionTypeMeta => BY_TYPE[type];
 

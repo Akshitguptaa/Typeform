@@ -38,7 +38,8 @@ export function ThankYouView({
   /** Only passed in builder preview, so creators can run through the form again. */
   onRestart?: () => void;
 }) {
-  const hasLink = !!thankYou.button_text && !!thankYou.button_url;
+  // Only http(s) links are rendered: never let a creator-supplied "javascript:" url through.
+  const hasLink = !!thankYou.button_text && /^https?:\/\/\S+$/i.test(thankYou.button_url ?? "");
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col items-center px-6 text-center">
       <h1 className="text-[32px] leading-tight font-medium md:text-[44px]">
