@@ -134,3 +134,73 @@ def update_form(db: Session, form: Form, data: FormUpdate) -> Form:
 def delete_form(db: Session, form: Form) -> None:
     db.delete(form)
     db.commit()
+
+
+def _remap_logic(logic: dict, id_map: dict[str, str]) -> dict:
+    """Rewrite goto targets so a copied form's branching points at the copied questions."""
+    logic = copy.deepcopy(logic or {})
+
+    def remap(target: Optional[str]) -> Optional[str]:
+        return id_map.get(target, target) if target else target
+
+    for rule in logic.get("rules", []):
+        rule["goto"] = remap(rule.get("goto"))
+    if logic.get("default_goto"):
+        logic["default_goto"] = remap(logic["default_goto"])
+    return logic
+
+
+def duplicate_form(db: Session, user: User, form: Form) -> Form:
+    """Copy a form (definition only: no responses) as a new draft."""
+    clone = Form(
+        user_id=user.id,
+        title=f"{form.title} (copy)"[:255],
+        status="draft",
+        welcome=copy.deepcopy(form.welcome),
+        thank_you=copy.deepcopy(form.thank_you),
+        theme=copy.deepcopy(form.theme),
+    )
+    id_map = {q.id: new_id() for q in form.questions}
+    for q in form.questions:
+        clone.questions.append(
+            Question(
+                id=id_map[q.id],
+                position=q.position,
+                type=q.type,
+                title=q.title,
+                description=q.description,
+                required=q.required,
+                properties=copy.deepcopy(q.properties),
+                logic=_remap_logic(q.logic, id_map),
+            )
+        )
+    db.add(clone)
+    db.commit()
+    db.refresh(clone)
+    return clone
+
+
+def _new_slug(db: Session) -> str:
+    while True:
+        slug = secrets.token_urlsafe(6).replace("_", "x").replace("-", "y")
+        if db.scalar(select(Form.id).where(Form.slug == slug)) is None:
+            return slug
+
+
+def publish_form(db: Session, form: Form) -> Form:
+    if not form.questions:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Add at least one question before publishing")
+    if form.slug is None:
+        form.slug = _new_slug(db)  # kept on unpublish so the share link is stable
+    form.status = "published"
+    form.published_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(form)
+    return form
+
+
+def unpublish_form(db: Session, form: Form) -> Form:
+    form.status = "draft"
+    db.commit()
+    db.refresh(form)
+    return form
