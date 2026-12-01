@@ -1,10 +1,12 @@
 "use client";
 
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { CompletionStats } from "@/components/results/CompletionStats";
 import { QuestionSummaryCard } from "@/components/results/QuestionSummaryCard";
 import { ResponseDrawer } from "@/components/results/ResponseDrawer";
 import { ResponsesTable, type StatusFilter } from "@/components/results/ResponsesTable";
@@ -103,7 +105,25 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
 
   return (
     <div className="min-h-dvh bg-bg">
-      <ResultsHeader formId={id} title={form.title} />
+      <ResultsHeader
+        formId={id}
+        title={form.title}
+        actions={
+          summary.total_responses > 0 ? (
+            <a
+              href={resultsApi.csvUrl(id, tab === "responses" && filter !== "all" ? filter : undefined)}
+              title={
+                tab === "responses" && filter !== "all"
+                  ? `Download the ${filter} responses as a CSV file`
+                  : "Download all responses as a CSV file"
+              }
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3 text-sm font-medium transition hover:bg-surface-2"
+            >
+              <Download size={15} /> Export CSV
+            </a>
+          ) : null
+        }
+      />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <div role="tablist" className="mb-6 flex gap-1 border-b border-border">
@@ -143,10 +163,13 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
               </Link>
             </div>
           ) : (
-            <div className="space-y-4">
-              {summary.questions.map((q, i) => (
-                <QuestionSummaryCard key={q.id} summary={q} index={i} totalResponses={summary.total_responses} />
-              ))}
+            <div className="space-y-6">
+              <CompletionStats summary={summary} />
+              <div className="space-y-4">
+                {summary.questions.map((q, i) => (
+                  <QuestionSummaryCard key={q.id} summary={q} index={i} totalResponses={summary.total_responses} />
+                ))}
+              </div>
             </div>
           ))}
 
