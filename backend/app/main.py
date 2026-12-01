@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers tables on Base.metadata)
 from .db import Base, engine
-from .routers import forms
+from .routers import forms, questions
 
 
 @asynccontextmanager
@@ -29,6 +29,7 @@ app.add_middleware(
 )
 
 app.include_router(forms.router)
+app.include_router(questions.router)
 
 
 @app.get("/api/health")
