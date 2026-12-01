@@ -8,7 +8,6 @@ from typing import Any, Optional
 from sqlalchemy import (
     JSON,
     Boolean,
-    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -18,7 +17,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .db import Base
+from .db import Base, UTCDateTime
 
 QUESTION_TYPES = (
     "short_text",
@@ -64,9 +63,9 @@ class Form(Base):
     welcome: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     thank_you: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     theme: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
-    published_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow)
+    published_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
 
     user: Mapped[User] = relationship(back_populates="forms")
     questions: Mapped[list["Question"]] = relationship(
@@ -104,9 +103,9 @@ class Response(Base):
     form_id: Mapped[str] = mapped_column(ForeignKey("forms.id", ondelete="CASCADE"))
     status: Mapped[str] = mapped_column(String(16), default="partial")  # partial | completed
     last_question_id: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
-    submitted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow)
+    submitted_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
 
     form: Mapped[Form] = relationship(back_populates="responses")
     answers: Mapped[list["Answer"]] = relationship(back_populates="response", cascade="all, delete-orphan")
@@ -142,4 +141,4 @@ class Upload(Base):
     stored_name: Mapped[str] = mapped_column(String(255))
     mime: Mapped[str] = mapped_column(String(120), default="application/octet-stream")
     size: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
