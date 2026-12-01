@@ -2,23 +2,26 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { DesignPanel } from "./DesignPanel";
 import { LogicEditor } from "./LogicEditor";
 import { SettingsPanel } from "./SettingsPanel";
 import { THANKS_ID, WELCOME_ID, type Builder } from "./useBuilder";
 
-type PanelTab = "question" | "logic";
+type PanelTab = "question" | "logic" | "design";
 
 const TABS: { id: PanelTab; label: string }[] = [
   { id: "question", label: "Settings" },
   { id: "logic", label: "Logic" },
+  { id: "design", label: "Design" },
 ];
 
-/** Right-hand panel: tabbed settings for the selected item. */
+/** Right-hand panel: tabbed settings for the selected item, plus the form-wide design. */
 export function RightPanel({ builder }: { builder: Builder }) {
   const [tab, setTab] = useState<PanelTab>("question");
   const question = builder.questions.find((q) => q.id === builder.selectedId);
   const isScreen = builder.selectedId === WELCOME_ID || builder.selectedId === THANKS_ID;
-  const active = isScreen ? "question" : tab; // screens have no logic
+  // Screens have no logic: fall back to Settings if the Logic tab was open.
+  const active = isScreen && tab === "logic" ? "question" : tab;
 
   return (
     <div className="flex h-full flex-col">
@@ -50,7 +53,9 @@ export function RightPanel({ builder }: { builder: Builder }) {
       </div>
 
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
-        {active === "logic" && question ? <LogicEditor question={question} builder={builder} /> : <SettingsPanel builder={builder} />}
+        {active === "design" && <DesignPanel builder={builder} />}
+        {active === "logic" && question && <LogicEditor question={question} builder={builder} />}
+        {active === "question" && <SettingsPanel builder={builder} />}
       </div>
     </div>
   );
