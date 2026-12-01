@@ -108,6 +108,7 @@ export interface FormListItem {
   response_count: number;
   completed_count: number;
   question_count: number;
+  theme: Partial<Theme>;
   created_at: string;
   updated_at: string;
   published_at: string | null;

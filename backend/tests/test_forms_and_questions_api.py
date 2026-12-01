@@ -15,6 +15,7 @@ def test_crud_and_list_counts(client):
     assert patched["theme"]["font"] == "Lora" and patched["theme"]["answer_color"]  # merged over defaults
     listing = client.get("/api/forms").json()
     assert listing[0]["response_count"] == 0 and listing[0]["question_count"] == 0
+    assert listing[0]["theme"]["font"] == "Lora"  # list items carry the theme for thumbnails
     assert client.delete(f"/api/forms/{form['id']}").status_code == 204
     assert client.get(f"/api/forms/{form['id']}").status_code == 404
 

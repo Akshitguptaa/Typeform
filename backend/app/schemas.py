@@ -99,6 +99,7 @@ class FormListItem(ORM):
     response_count: int
     completed_count: int
     question_count: int
+    theme: dict[str, Any]  # lets the dashboard draw a themed thumbnail
     created_at: datetime
     updated_at: datetime
     published_at: Optional[datetime]

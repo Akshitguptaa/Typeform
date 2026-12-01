@@ -99,6 +99,7 @@ def list_forms(db: Session, user: User) -> list[dict]:
             "response_count": total,
             "completed_count": done,
             "question_count": n,
+            "theme": f.theme,
             "created_at": f.created_at,
             "updated_at": f.updated_at,
             "published_at": f.published_at,
