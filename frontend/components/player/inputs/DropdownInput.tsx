@@ -13,7 +13,7 @@ export function DropdownInput({ question, value, onChange, onEnter }: InputProps
   const choices = useMemo(() => question.properties.choices ?? [], [question.properties.choices]);
   const selected = typeof value === "string" ? value : "";
   const [query, setQuery] = useState(selected);
-  const [highlight, setHighlight] = useState(0);
+  const [highlight, setHighlight] = useState(() => Math.max(choices.indexOf(selected), 0));
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -29,6 +29,9 @@ export function DropdownInput({ question, value, onChange, onEnter }: InputProps
   const choose = (choice: string) => {
     onChange(choice);
     setQuery(choice);
+    // The list shows every option again once something is selected: keep the highlight on it so a
+    // second Enter confirms this choice (and advances) instead of picking the first row.
+    setHighlight(Math.max(choices.indexOf(choice), 0));
   };
 
   return (

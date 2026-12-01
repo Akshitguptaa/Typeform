@@ -22,11 +22,13 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Typeform Builder API", version="1.0.0", lifespan=lifespan)
 
-# Comma-separated list of allowed frontend origins (set in production).
-origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+# Production: set CORS_ORIGINS to the comma-separated deployed frontend origin(s).
+# Development: any localhost / 127.0.0.1 port is allowed so `next dev` can pick a free port.
+origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in origins],
+    allow_origins=origins,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

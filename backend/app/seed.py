@@ -79,7 +79,7 @@ def _feedback_form() -> dict:
             ("fb3", "rating", "How would you rate your overall experience?", True, {"rating_max": 5}, {}, "", lambda rng: rng.choice([3, 4, 4, 5, 5, 5, 2, 1])),
             (
                 "fb4", "multiple_choice", "What did you like the most?", False,
-                {"choices": ["Design", "Speed", "Customer support", "Pricing"], "allow_multiple": True}, {}, "Choose as many as you like.",
+                {"choices": ["Design", "Speed", "Customer support", "Pricing"], "allow_multiple": True}, {}, "",
                 lambda rng: rng.sample(["Design", "Speed", "Customer support", "Pricing"], rng.randint(1, 3)),
             ),
             (

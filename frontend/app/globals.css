@@ -108,7 +108,9 @@ button:disabled {
   color: color-mix(in srgb, var(--tf-answer) 40%, transparent);
 }
 
-.tf-input:focus {
+.tf-input:focus,
+.tf-input:focus-visible {
+  outline: none; /* the underline is the focus indicator (overrides the global ring) */
   border-bottom-color: var(--tf-answer);
   box-shadow: 0 1px 0 0 var(--tf-answer);
 }

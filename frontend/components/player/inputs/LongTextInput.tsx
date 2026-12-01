@@ -18,7 +18,10 @@ export function LongTextInput({ question, value, onChange, onEnter }: InputProps
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+    // +1 for the bottom border (scrollHeight excludes it under border-box sizing).
+    el.style.height = `${el.scrollHeight + 1}px`;
+    // Only show a scrollbar once the box hits its max height.
+    el.style.overflowY = el.scrollHeight > window.innerHeight * 0.4 ? "auto" : "hidden";
   }, [text]);
 
   return (
