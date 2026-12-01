@@ -10,8 +10,9 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from ..models import Form, Question, Response, User, new_id
+from ..models import Form, Question, Response, Upload, User, new_id
 from ..schemas import FormUpdate
+from . import upload_service
 
 DEFAULT_WELCOME = {
     "enabled": False,
@@ -132,6 +133,9 @@ def update_form(db: Session, form: Form, data: FormUpdate) -> Form:
 
 
 def delete_form(db: Session, form: Form) -> None:
+    """Delete a form; DB cascades remove questions/responses/answers/upload rows, we remove the files."""
+    uploads = db.scalars(select(Upload).where(Upload.form_id == form.id)).all()
+    upload_service.delete_files(list(uploads))
     db.delete(form)
     db.commit()
 

@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers tables on Base.metadata)
 from .db import Base, engine
-from .routers import forms, public, questions, uploads
+from .routers import forms, public, questions, responses, uploads
 
 
 @asynccontextmanager
@@ -30,6 +30,7 @@ app.add_middleware(
 
 app.include_router(forms.router)
 app.include_router(questions.router)
+app.include_router(responses.router)
 app.include_router(public.router)
 app.include_router(uploads.router)
 
