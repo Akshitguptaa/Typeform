@@ -13,6 +13,8 @@ export function useColorMode() {
   const [mode, setMode] = useState<ColorMode | null>(null); // null until mounted (avoids hydration mismatch)
 
   useEffect(() => {
+    // Reading the class after mount (not during render) keeps server and client markup identical.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMode(document.documentElement.classList.contains("dark") ? "dark" : "light");
   }, []);
 

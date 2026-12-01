@@ -9,7 +9,7 @@
  *   each time the respondent advances (so abandoned forms show up in Results as partial).
  * - In preview mode (the builder) nothing touches the network.
  */
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, publicApi } from "@/lib/api";
 import { END, nextTarget, resolvePath } from "@/lib/logic";
 import { checkAnswer } from "@/lib/validation";
@@ -53,9 +53,12 @@ export function usePlayer({ form, slug, preview = false }: Options) {
   const stageRef = useRef<Stage>(stage);
   const historyRef = useRef<string[]>([]);
   const busyRef = useRef(false);
-  currentRef.current = currentId;
-  stageRef.current = stage;
-  historyRef.current = history;
+  // Mirror state into refs after each commit so timer callbacks read fresh values.
+  useEffect(() => {
+    currentRef.current = currentId;
+    stageRef.current = stage;
+    historyRef.current = history;
+  });
 
   const responseId = useRef<Promise<string> | null>(null);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
@@ -94,8 +97,9 @@ export function usePlayer({ form, slug, preview = false }: Options) {
       setAnswers(answersRef.current);
       setErrors((prev) => {
         if (!prev[questionId]) return prev;
-        const { [questionId]: _removed, ...rest } = prev;
-        return rest;
+        const next = { ...prev };
+        delete next[questionId];
+        return next;
       });
       void ensureResponse().catch(() => undefined);
     },

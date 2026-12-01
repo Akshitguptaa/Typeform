@@ -1,5 +1,3 @@
-import type { ComponentType } from "react";
-import type { QuestionType } from "@/lib/types";
 import { ChoiceInput } from "./ChoiceInput";
 import { DropdownInput } from "./DropdownInput";
 import { FileUploadInput } from "./FileUploadInput";
@@ -10,17 +8,25 @@ import { TextInput } from "./TextInput";
 import type { InputProps } from "./types";
 import { YesNoInput } from "./YesNoInput";
 
-/** Question type -> input component. The player renders whatever the form's questions need. */
-export const INPUTS: Record<QuestionType, ComponentType<InputProps>> = {
-  short_text: TextInput,
-  email: TextInput,
-  long_text: LongTextInput,
-  number: NumberInput,
-  multiple_choice: ChoiceInput,
-  dropdown: DropdownInput,
-  yes_no: YesNoInput,
-  rating: RatingInput,
-  file_upload: FileUploadInput,
-};
-
-export const inputFor = (type: QuestionType): ComponentType<InputProps> => INPUTS[type];
+/** Renders the right input for a question's type. Exhaustive: adding a type without an input is a compile error. */
+export function AnswerInput(props: InputProps) {
+  switch (props.question.type) {
+    case "short_text":
+    case "email":
+      return <TextInput {...props} />;
+    case "long_text":
+      return <LongTextInput {...props} />;
+    case "number":
+      return <NumberInput {...props} />;
+    case "multiple_choice":
+      return <ChoiceInput {...props} />;
+    case "dropdown":
+      return <DropdownInput {...props} />;
+    case "yes_no":
+      return <YesNoInput {...props} />;
+    case "rating":
+      return <RatingInput {...props} />;
+    case "file_upload":
+      return <FileUploadInput {...props} />;
+  }
+}

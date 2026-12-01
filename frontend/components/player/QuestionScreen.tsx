@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { AutoTextarea } from "@/components/ui/AutoTextarea";
 import type { AnswerValue, FileAnswer, Question } from "@/lib/types";
-import { inputFor } from "./inputs";
+import { AnswerInput } from "./inputs";
 import { EnterHint, ErrorBubble, PlayerButton } from "./parts";
 
 /** Builder canvas mode: title and description become inline-editable fields. */
@@ -46,7 +46,6 @@ export function QuestionScreen({
   onChoose,
   uploadFile,
 }: QuestionScreenProps) {
-  const Input = inputFor(question.type);
   const shakeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -108,7 +107,7 @@ export function QuestionScreen({
         )}
 
         <div ref={shakeRef} className="mt-7">
-          <Input
+          <AnswerInput
             question={question}
             value={value}
             onChange={onChange}

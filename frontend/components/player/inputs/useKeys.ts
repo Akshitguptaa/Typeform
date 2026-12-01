@@ -8,7 +8,9 @@ import { useEffect, useRef } from "react";
  */
 export function useKeyShortcuts(handler: (e: KeyboardEvent) => void) {
   const ref = useRef(handler);
-  ref.current = handler;
+  useEffect(() => {
+    ref.current = handler;
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

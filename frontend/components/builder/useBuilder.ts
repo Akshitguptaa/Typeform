@@ -23,7 +23,12 @@ export type SaveState = "saved" | "dirty" | "saving" | "error";
 type MetaPatch = Partial<Pick<Form, "title" | "welcome" | "thank_you" | "theme">>;
 
 const SAVE_DELAY_MS = 800;
-const toDraft = ({ position: _position, ...rest }: Question): QuestionDraft => rest;
+/** Drop `position`: the builder keeps order in the array and the server re-derives positions. */
+const toDraft = (q: Question): QuestionDraft => {
+  const draft: Partial<Question> = { ...q };
+  delete draft.position;
+  return draft as QuestionDraft;
+};
 
 export function useBuilder(formId: string) {
   const [form, setForm] = useState<Form | null>(null);
@@ -55,6 +60,7 @@ export function useBuilder(formId: string) {
   }, [formId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount: state is set once the request resolves
     void load();
   }, [load]);
 

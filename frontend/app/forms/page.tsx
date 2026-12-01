@@ -40,6 +40,7 @@ export default function FormsPage() {
 
   useEffect(() => {
     document.title = "My forms · Typeform Builder";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount: state is set once the request resolves
     void load();
   }, [load]);
 

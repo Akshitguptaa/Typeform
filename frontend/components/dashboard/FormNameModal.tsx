@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 
@@ -17,10 +17,13 @@ interface FormNameModalProps {
 export function FormNameModal({ open, title, initialName, submitLabel, onSubmit, onClose }: FormNameModalProps) {
   const [name, setName] = useState(initialName);
   const [loading, setLoading] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
 
-  useEffect(() => {
+  // Start from the current name each time the dialog opens (React's "adjust state while rendering" pattern).
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) setName(initialName);
-  }, [open, initialName]);
+  }
 
   async function submit() {
     if (!name.trim() || loading) return;

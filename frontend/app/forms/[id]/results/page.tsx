@@ -57,10 +57,12 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
   }, [id, filter, page]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount: state is set once the request resolves
     void loadOverview();
   }, [loadOverview]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount: state is set once the request resolves
     void loadList();
   }, [loadList]);
 
