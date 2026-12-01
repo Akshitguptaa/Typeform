@@ -9,7 +9,7 @@ import { CanvasPreview } from "@/components/builder/CanvasPreview";
 import { PreviewOverlay } from "@/components/builder/PreviewOverlay";
 import { QuestionList } from "@/components/builder/QuestionList";
 import { QuestionPicker } from "@/components/builder/QuestionPicker";
-import { SettingsPanel } from "@/components/builder/SettingsPanel";
+import { RightPanel } from "@/components/builder/RightPanel";
 import { SharePanel } from "@/components/builder/SharePanel";
 import { useBuilder } from "@/components/builder/useBuilder";
 import { Button } from "@/components/ui/Button";
@@ -163,12 +163,12 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
 
             <aside
               className={cn(
-                "thin-scroll w-full shrink-0 overflow-y-auto border-l border-border bg-surface lg:w-80",
+                "w-full shrink-0 border-l border-border bg-surface lg:w-80",
                 pane === "settings" ? "block" : "hidden",
                 "lg:block",
               )}
             >
-              <SettingsPanel builder={builder} />
+              <RightPanel builder={builder} />
             </aside>
           </div>
 

@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, GripVertical, Hand, MoreHorizontal, PartyPopper, Plus, Trash2 } from "lucide-react";
+import { Copy, GitBranch, GripVertical, Hand, MoreHorizontal, PartyPopper, Plus, Trash2 } from "lucide-react";
 import { DropdownMenu } from "@/components/ui/DropdownMenu";
 import { cn } from "@/lib/cn";
 import { typeMeta } from "@/lib/questionTypes";
@@ -73,6 +73,9 @@ function SortableRow({
         <span className={cn("min-w-0 flex-1 truncate text-sm", !question.title && "text-muted italic")}>
           {question.title || "Your question here"}
         </span>
+        {((question.logic.rules?.length ?? 0) > 0 || question.logic.default_goto) && (
+          <GitBranch size={14} className="shrink-0 text-accent" aria-label="Has logic" />
+        )}
         <div onClick={(e) => e.stopPropagation()}>
           <DropdownMenu
             trigger={({ toggle }) => (
