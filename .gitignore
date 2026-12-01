@@ -1,0 +1,25 @@
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local data
+*.db
+*.db-journal
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Env and OS
+.env
+.env.local
+.DS_Store
+Thumbs.db
