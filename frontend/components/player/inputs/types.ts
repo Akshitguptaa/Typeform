@@ -10,4 +10,6 @@ export interface InputProps {
   /** Set the answer and auto-advance (single-choice style inputs). */
   onChoose: (value: AnswerValue) => void;
   uploadFile: (questionId: string, file: File) => Promise<FileAnswer>;
+  /** Focus the field on mount (off in the builder canvas so it doesn't steal focus from the title). */
+  autoFocus?: boolean;
 }

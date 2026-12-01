@@ -2,11 +2,19 @@
 
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { AutoTextarea } from "@/components/ui/AutoTextarea";
 import type { AnswerValue, FileAnswer, Question } from "@/lib/types";
 import { inputFor } from "./inputs";
 import { EnterHint, ErrorBubble, PlayerButton } from "./parts";
 
+/** Builder canvas mode: title and description become inline-editable fields. */
+export interface InlineEditing {
+  onTitleChange: (value: string) => void;
+  onDescriptionChange: (value: string) => void;
+}
+
 interface QuestionScreenProps {
+  editable?: InlineEditing;
   question: Question;
   number: number;
   value: AnswerValue | undefined;
@@ -24,6 +32,7 @@ interface QuestionScreenProps {
 
 /** One full question: number, title, description, input, validation message and the OK button. */
 export function QuestionScreen({
+  editable,
   question,
   number,
   value,
@@ -60,14 +69,42 @@ export function QuestionScreen({
       </div>
 
       <div className="min-w-0 flex-1">
-        <h1 className="text-[24px] leading-snug font-medium md:text-[28px]">
-          {question.title || "Untitled question"}
-          {question.required && <span style={{ color: "var(--tf-answer)" }}> *</span>}
-        </h1>
-        {question.description && (
-          <p className="mt-2 text-[18px] leading-snug whitespace-pre-line opacity-70 md:text-[20px]">
-            {question.description}
-          </p>
+        {editable ? (
+          <>
+            <div className="flex items-start gap-1">
+              <AutoTextarea
+                ariaLabel="Question title"
+                value={question.title}
+                placeholder="Your question here"
+                onChange={editable.onTitleChange}
+                className="min-w-0 flex-1 resize-none rounded bg-transparent text-[24px] leading-snug font-medium outline-none placeholder:opacity-40 hover:bg-black/5 focus:bg-black/5 md:text-[28px]"
+              />
+              {question.required && (
+                <span className="text-[24px] leading-snug md:text-[28px]" style={{ color: "var(--tf-answer)" }}>
+                  *
+                </span>
+              )}
+            </div>
+            <AutoTextarea
+              ariaLabel="Question description"
+              value={question.description}
+              placeholder="Description (optional)"
+              onChange={editable.onDescriptionChange}
+              className="mt-2 w-full resize-none rounded bg-transparent text-[18px] leading-snug opacity-70 outline-none placeholder:opacity-60 hover:bg-black/5 focus:bg-black/5 md:text-[20px]"
+            />
+          </>
+        ) : (
+          <>
+            <h1 className="text-[24px] leading-snug font-medium md:text-[28px]">
+              {question.title || "Untitled question"}
+              {question.required && <span style={{ color: "var(--tf-answer)" }}> *</span>}
+            </h1>
+            {question.description && (
+              <p className="mt-2 text-[18px] leading-snug whitespace-pre-line opacity-70 md:text-[20px]">
+                {question.description}
+              </p>
+            )}
+          </>
         )}
 
         <div ref={shakeRef} className="mt-7">
@@ -78,6 +115,7 @@ export function QuestionScreen({
             onEnter={onEnter}
             onChoose={onChoose}
             uploadFile={uploadFile}
+            autoFocus={!editable}
           />
         </div>
 

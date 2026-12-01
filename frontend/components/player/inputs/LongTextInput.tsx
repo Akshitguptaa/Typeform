@@ -5,12 +5,13 @@ import { MAX_LONG_TEXT } from "@/lib/validation";
 import type { InputProps } from "./types";
 
 /** Multi-line answer. Enter advances; Shift+Enter inserts a line break (as in Typeform). */
-export function LongTextInput({ question, value, onChange, onEnter }: InputProps) {
+export function LongTextInput({ question, value, onChange, onEnter, autoFocus = true }: InputProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const text = typeof value === "string" ? value : "";
 
   useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
+    if (autoFocus) ref.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Grow with content instead of scrolling inside a tiny box.

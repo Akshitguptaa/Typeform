@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import type { InputProps } from "./types";
 
 /** Numeric field. Stores a real number (or "" when blank) so validation and logic compare numerically. */
-export function NumberInput({ question, value, onChange, onEnter }: InputProps) {
+export function NumberInput({ question, value, onChange, onEnter, autoFocus = true }: InputProps) {
   const ref = useRef<HTMLInputElement>(null);
   const { min, max } = question.properties;
 
   useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
+    if (autoFocus) ref.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

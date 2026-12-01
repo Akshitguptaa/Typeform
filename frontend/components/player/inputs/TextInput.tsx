@@ -5,12 +5,13 @@ import { MAX_SHORT_TEXT } from "@/lib/validation";
 import type { InputProps } from "./types";
 
 /** Single-line text and email: the big underlined field. */
-export function TextInput({ question, value, onChange, onEnter }: InputProps) {
+export function TextInput({ question, value, onChange, onEnter, autoFocus = true }: InputProps) {
   const ref = useRef<HTMLInputElement>(null);
   const isEmail = question.type === "email";
 
   useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
+    if (autoFocus) ref.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

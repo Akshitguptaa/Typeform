@@ -4,7 +4,7 @@
  * (the server prunes anything else), so a path always terminates.
  */
 import { isEmpty } from "./validation";
-import type { AnswerValue, Answers, LogicOp, Question } from "./types";
+import type { AnswerValue, Answers, LogicOp, Question, QuestionLogic } from "./types";
 
 export const END = "end";
 
@@ -69,6 +69,26 @@ export function nextTarget(questions: Question[], index: number, answers: Answer
     if (ruleMatches(rule.op, rule.value, answers[q.id])) return clamp(rule.goto);
   }
   return q.logic?.default_goto ? clamp(q.logic.default_goto) : fallback;
+}
+
+/**
+ * Drop logic rules that can no longer be honoured after questions are reordered or deleted: a jump
+ * is valid only to "end" or to a question later in the form. Mirrors the server's pruning
+ * (backend/app/services/question_service.py) so what the builder shows is what gets saved.
+ */
+export function pruneLogic<T extends { id: string; logic: QuestionLogic }>(questions: T[]): T[] {
+  const order = new Map(questions.map((q, i) => [q.id, i]));
+  const valid = (target: string | null | undefined, position: number) =>
+    target === END || (target != null && (order.get(target) ?? -1) > position);
+
+  return questions.map((q, i) => {
+    const rules = (q.logic.rules ?? []).filter((r) => valid(r.goto, i));
+    const fallback = valid(q.logic.default_goto, i) ? (q.logic.default_goto as string) : null;
+    const next: QuestionLogic = rules.length || fallback ? { rules, default_goto: fallback } : {};
+    const unchanged =
+      (q.logic.rules ?? []).length === rules.length && (q.logic.default_goto ?? null) === fallback;
+    return unchanged ? q : { ...q, logic: next };
+  });
 }
 
 /** Ordered ids of the questions this respondent is shown, given their answers. */

@@ -9,7 +9,7 @@ import type { InputProps } from "./types";
  * Dropdown as a searchable list (Typeform-style): type to filter, arrows to move, Enter to pick.
  * Enter on an already-selected option advances to the next question.
  */
-export function DropdownInput({ question, value, onChange, onEnter }: InputProps) {
+export function DropdownInput({ question, value, onChange, onEnter, autoFocus = true }: InputProps) {
   const choices = useMemo(() => question.properties.choices ?? [], [question.properties.choices]);
   const selected = typeof value === "string" ? value : "";
   const [query, setQuery] = useState(selected);
@@ -17,7 +17,8 @@ export function DropdownInput({ question, value, onChange, onEnter }: InputProps
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
+    if (autoFocus) inputRef.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // While the field still shows the selected label, show every option; otherwise filter by what was typed.
